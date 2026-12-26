@@ -1,0 +1,47 @@
+name: Android Release Build
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (e.g., v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Prepare Release Artifact
+        run: |
+          TAG="${{ github.event.inputs.release_tag || github.ref_name }}"
+          cp app/build/outputs/apk/debug/app-debug.apk "MMJ-Core-Desk-27-${TAG}.apk"
+
+      - name: Create GitHub Release & Upload APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
+          name: MMJ Core Desk 27 ${{ github.event.inputs.release_tag || github.ref_name }}
+          generate_release_notes: true
+          files: MMJ-Core-Desk-27-*.apk

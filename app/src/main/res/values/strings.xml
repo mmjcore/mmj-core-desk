@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">MMJ Core Desk 27</string>
+    <string name="ecosystem_label">MMJ Core Ecosystem</string>
+    <string name="assistant_name">Assistant</string>
+    <string name="assistant_tagline">Powered by Gemini AI via Firebase AI Logic</string>
+    <string name="legal_non_affiliation">MMJ Core Desk 27 is an independent productivity application developed within the MMJ Core ecosystem. It is not affiliated with, endorsed by, sponsored by, or associated with Microsoft Corporation, Google LLC, Apple Inc., or any other third-party office suite trademark holder.</string>
+    <string name="privacy_policy_body">All documents, spreadsheets, presentations, folders, and preferences are stored locally on your device using offline-first storage. You maintain full ownership and can export or restore your workspace anytime via JSON backup.\n\nWhen you choose to invoke Assistant (Gemini AI), only the text prompt and relevant document, formula, or slide context you submit is sent securely over HTTPS through Firebase AI Logic with App Check attestation. No client-side AI API key is embedded in this app, and MMJ Core Desk 27 does not sell personal data or run third-party ad trackers.\n\nWhen you tap Check for Updates, the app queries the configured public GitHub Releases API to compare the latest release tag against the installed version.</string>
+</resources>

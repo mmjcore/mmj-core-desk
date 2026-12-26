@@ -1,18 +1,22 @@
-name: Build APK
+name: Build & Publish APK
 
 on:
   push:
     branches:
       - main
       - master
-  pull_request:
-    branches:
-      - main
-      - master
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional release tag (e.g., v1.0.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
 
 jobs:
-  build-apk:
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -43,18 +47,39 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Determine release tag
+        id: meta
+        run: |
+          INPUT_TAG="${{ github.event.inputs.release_tag }}"
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="v1.0.${{ github.run_number }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk_name=MMJ-Core-Desk-27-${TAG}.apk" >> "$GITHUB_OUTPUT"
+
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Copy APK artifact
-        run: cp app/build/outputs/apk/debug/app-debug.apk MMJ-Core-Desk-27.apk
+      - name: Rename APK asset
+        run: cp app/build/outputs/apk/debug/app-debug.apk "${{ steps.meta.outputs.apk_name }}"
 
-      - name: Upload APK artifact
+      - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: MMJ-Core-Desk-27-apk
-          path: MMJ-Core-Desk-27.apk
+          path: ${{ steps.meta.outputs.apk_name }}
           retention-days: 30
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: MMJ Core Desk 27 ${{ steps.meta.outputs.tag }}
+          make_latest: "true"
+          generate_release_notes: true
+          files: ${{ steps.meta.outputs.apk_name }}

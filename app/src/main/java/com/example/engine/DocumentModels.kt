@@ -185,6 +185,7 @@ data class RichDocument(
             <html $docNs>
             <head>
               <meta charset="utf-8"/>
+              <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';"/>
               <title>$escapedTitle</title>
               <style>
                 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0F172A; max-width: 780px; margin: 28px auto; padding: 0 20px; }
@@ -242,5 +243,6 @@ data class RichDocument(
                 .replace("<", "&lt;")
                 .replace(">", "&gt;")
                 .replace("\"", "&quot;")
+                .replace("'", "&#39;")
     }
 }

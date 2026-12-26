@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
 import com.example.data.DeskFileType
+import com.example.engine.ExportAndUpdateHelper
 import com.example.ui.UpdateDialogState
 import com.example.ui.theme.DocsIndigo
 import com.example.ui.theme.DocsIndigoLight
@@ -324,12 +325,16 @@ fun CheckUpdatesDialog(
                                             style = MaterialTheme.typography.bodySmall,
                                         )
                                     }
-                                    if (res.hasUpdate && res.downloadUrl != null) {
+                                    if (res.hasUpdate && ExportAndUpdateHelper.isAllowedGitHubDownloadUrl(res.downloadUrl)) {
                                         Spacer(modifier = Modifier.height(4.dp))
                                         OutlinedButton(
                                             onClick = {
-                                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(res.downloadUrl))
-                                                context.startActivity(intent)
+                                                val safeUrl = res.downloadUrl ?: return@OutlinedButton
+                                                if (!ExportAndUpdateHelper.isAllowedGitHubDownloadUrl(safeUrl)) return@OutlinedButton
+                                                runCatching {
+                                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl))
+                                                    context.startActivity(intent)
+                                                }
                                             },
                                             modifier = Modifier.fillMaxWidth(),
                                         ) {

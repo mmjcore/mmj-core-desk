@@ -52,7 +52,7 @@ class DeskPreferences(private val context: Context) {
     }
 
     companion object {
-        const val DEFAULT_REPO_OWNER = "mmj-core"
-        const val DEFAULT_REPO_NAME = "mmj-core-desk-27"
+        const val DEFAULT_REPO_OWNER = "mmjcore"
+        const val DEFAULT_REPO_NAME = "mmj-core-desk"
     }
 }
